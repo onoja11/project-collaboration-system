@@ -10,9 +10,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Route::get('/dashboard', function () {
+//     return view('dashboard');
+// })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::resource('projects', ProjectController::class);
@@ -20,7 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects/{project}/members', [ProjectController::class, 'addMember'])->name('projects.addMember');
     Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
-    Route::patch('tasks/{task}', [TaskController::class, 'done'])->name('tasks.done');
+    Route::patch('/projects/{project}/tasks/{task}/done', [TaskController::class, 'done'])->name('tasks.done');
     Route::post('tasks/{task}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

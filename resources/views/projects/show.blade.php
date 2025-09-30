@@ -13,31 +13,39 @@
         <h2 class="text-xl font-semibold mb-4">Tasks</h2>
 
         <!-- Add Task -->
-        <form action="{{ route('tasks.store', $project) }}" method="POST" class="bg-white shadow rounded-xl p-6 mb-6">
-            @csrf
-            <div class="grid md:grid-cols-3 gap-4">
-                <!-- Title -->
-                <input type="text" name="title" placeholder="Task title..." 
-                       class="col-span-1 md:col-span-3 border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+        @if ($project->owner_id === auth()->id())
+            <form action="{{ route('tasks.store', $project) }}" method="POST" class="bg-white shadow rounded-xl p-6 mb-6">
+    @csrf
+    <div class="grid md:grid-cols-3 gap-4">
+        <!-- Title -->
+        <input type="text" name="title" placeholder="Task title..." 
+               class="col-span-1 md:col-span-3 border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
 
-                <!-- Assign To -->
-                <select name="assigned_to" class="border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
-                    <option value="">-- Assign To --</option>
-                    @foreach($project->members as $member)
-                        <option value="{{ $member->id }}">{{ $member->name }}</option>
-                    @endforeach
-                </select>
+        <!-- Description -->
+        <textarea name="description" rows="3" placeholder="Task description..." 
+                  class="col-span-1 md:col-span-3 border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"></textarea>
 
-                <!-- Due Date -->
-                <input type="date" name="due_date" 
-                       class="border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+        <!-- Assign To -->
+        <select name="assigned_to" class="border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+            <option value="">-- Assign To --</option>
+            @foreach($project->members as $member)
+                <option value="{{ $member->id }}">{{ $member->name }}</option>
+            @endforeach
+        </select>
 
-                <!-- Button -->
-                <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">
-                    + Add Task
-                </button>
-            </div>
-        </form>
+        <!-- Due Date -->
+        <input type="date" name="due_date" 
+               class="border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+
+        <!-- Button -->
+        <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">
+            + Add Task
+        </button>
+    </div>
+</form>
+        @endif
+       
+
 
         @if($project->tasks->isEmpty())
             <div class="bg-white p-6 rounded-xl shadow text-gray-500 text-center">
@@ -92,7 +100,8 @@
     <!-- Members -->
     <div>
         <h2 class="text-xl font-semibold mb-4">Members</h2>
-        <form action="{{ route('projects.addMember', $project) }}" method="POST" class="bg-white shadow rounded-xl p-6 mb-4">
+        @if ($project->owner_id === auth()->id())
+            <form action="{{ route('projects.addMember', $project) }}" method="POST" class="bg-white shadow rounded-xl p-6 mb-4">
             @csrf
             <div class="flex gap-3">
                 <select name="user_id" class="flex-1 border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
@@ -103,6 +112,11 @@
                 <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">Add</button>
             </div>
         </form>
+            
+        @else
+            
+        @endif
+       
 
         <div class="flex flex-wrap gap-3">
             @forelse($project->members as $member)

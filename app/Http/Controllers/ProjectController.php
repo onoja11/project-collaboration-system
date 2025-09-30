@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ProjectMemberAddedMail;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ProjectController extends Controller {
     public function index() {
@@ -41,6 +43,8 @@ class ProjectController extends Controller {
     ]);
 
     $project->members()->syncWithoutDetaching([$request->user_id]);
+    $user = User::find($request->user_id);
+    Mail::to($user->email)->send(new ProjectMemberAddedMail($project));
 
     return back()->with('success', 'Member added successfully');
 }
